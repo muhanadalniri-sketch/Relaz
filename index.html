@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>مدرّب الركض — Hatem</title>
+  <meta name="theme-color" content="#0ea66b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="مدرب الركض">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230ea66b'/><path d='M20 60 L40 35 L55 50 L75 30' stroke='white' stroke-width='8' fill='none' stroke-linecap='round'/></svg>">
+
+  <link rel="apple-touch-icon" href="/icons/180.png">
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="logo">🏃‍♂️</div>
+      <div>
+        <div class="title">مدرّب الركض</div>
+        <div class="subtitle">خطة يومية — هدفك تحت السيطرة</div>
+      </div>
+    </div>
+    <button id="btnInstall" class="ghost">تثبيت</button>
+  </header>
+
+  <main>
+    <section class="card goal-card">
+      <h2>الهدف الرئيسي</h2>
+      <div class="goal-grid">
+        <label>المسافة (كم)
+          <input id="goalDistance" type="number" step="0.1" min="0.1">
+        </label>
+        <label>الزمن (دقائق)
+          <input id="goalTime" type="number" step="0.1" min="1">
+        </label>
+        <label>تاريخ الاختبار
+          <input id="testDate" type="date">
+        </label>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress">
+          <div id="progressBar" class="bar"></div>
+        </div>
+        <div class="progress-labels">
+          <span>0%</span>
+          <span id="progressText">جاهزية 0%</span>
+          <span>100%</span>
+        </div>
+      </div>
+      <div class="goal-actions">
+        <button id="saveGoal">حفظ الهدف</button>
+        <button id="exportData" class="ghost">تصدير السجل</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none">
+        <button id="importData" class="ghost">استيراد</button>
+      </div>
+      <p class="hint">* ملاحظة: يمكنك تعديل الهدف في أي وقت. التقدم يُقاس مقارنةً بأفضل مسافة قطعتها خلال زمن الهدف.</p>
+    </section>
+
+    <section class="card warmup-card">
+      <h2>تسخين قبل الركض</h2>
+      <div class="warmup-list" id="warmupList">
+        <!-- Filled by JS -->
+      </div>
+      <div class="warmup-actions">
+        <input id="newWarmup" placeholder="أضف تمرين تسخين (مثال: دوران ركبة 20 ثانية)" />
+        <button id="addWarmup">إضافة</button>
+        <button id="resetWarmup" class="ghost">إعادة الافتراضيات</button>
+      </div>
+    </section>
+
+    <section class="card run-card">
+      <h2>جلسة الركض (اليوم)</h2>
+      <div class="slots">
+        <button class="slot-btn" data-slot="morning">الصباحية</button>
+        <button class="slot-btn" data-slot="noon">الظهر</button>
+        <button class="slot-btn" data-slot="evening">المساء</button>
+      </div>
+      <div class="run-panel">
+        <div class="readouts">
+          <div><span class="label">المسافة:</span> <span id="distance">0</span> م</div>
+          <div><span class="label">الزمن:</span> <span id="elapsed">00:00</span></div>
+          <div><span class="label">السرعة:</span> <span id="pace">—</span> د/كم</div>
+        </div>
+        <div class="run-actions">
+          <button id="startRun">ابدأ</button>
+          <button id="pauseRun" class="ghost" disabled>إيقاف مؤقت</button>
+          <button id="stopRun" class="danger" disabled>إنهاء</button>
+        </div>
+        <div class="lap-actions">
+          <button id="add250">+ 250 م</button>
+          <label class="switch"><input id="gpsToggle" type="checkbox"> <span>تتبّع GPS (تجريبي)</span></label>
+        </div>
+        <details class="splits">
+          <summary>اللفات / التقسيمات</summary>
+          <ol id="splits"></ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="card planner-card">
+      <h2>الخطة الأسبوعية</h2>
+      <div id="planner" class="planner"></div>
+      <div class="planner-actions">
+        <button id="addPlan">+ إضافة حصة</button>
+        <button id="clearPlans" class="danger ghost">مسح الخطة</button>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <h2>سجل الجلسات</h2>
+      <table class="log">
+        <thead>
+          <tr>
+            <th>التاريخ</th><th>الفترة</th><th>المسافة (م)</th><th>الزمن</th><th>متوسط الدقائق/كم</th><th>ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="appbar foot">
+    <small>مُصمم خصيصًا لـ حاتم — يعمل بدون إنترنت — حفظ محلي على الجهاز</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
